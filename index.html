@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>GreenMap · Denúncia Ambiental em Tempo Real</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen" class="auth-screen">
+
+  <!-- Left branding panel -->
+  <div class="auth-left">
+    <div class="auth-left-dots"></div>
+    <div class="auth-left-glow"></div>
+
+    <div class="auth-brand">
+      <div class="auth-brand-mark">
+        <div class="auth-brand-icon">🌿</div>
+        <span class="auth-brand-name">GreenMap</span>
+      </div>
+
+      <h1 class="auth-brand-headline">
+        Denuncie queimadas, lixo e alagamentos na sua <span>região em tempo real</span>
+      </h1>
+      <p class="auth-hero-sub">
+        Plataforma de monitoramento ambiental comunitário da Serra da Ibiapaba.
+        Suas denúncias são registradas e ajudam autoridades e vizinhos a agir mais rápido.
+      </p>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-ico fire">🔥</div>
+          <div class="auth-feature-text">
+            <b>Reporte incêndios e queimadas</b>
+            <span>Alertas em tempo real para toda a região</span>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-ico flood">🌊</div>
+          <div class="auth-feature-text">
+            <b>Monitore alagamentos</b>
+            <span>Mapa interativo com ocorrências ao vivo</span>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-ico eco">♻️</div>
+          <div class="auth-feature-text">
+            <b>Denuncie descartes irregulares</b>
+            <span>Ganhe EcoPoints e troque por recompensas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-left-stats">
+      <div>
+        <div class="auth-stat-num">1.2k+</div>
+        <div class="auth-stat-lbl">Usuários ativos</div>
+      </div>
+      <div>
+        <div class="auth-stat-num">8 cidades</div>
+        <div class="auth-stat-lbl">Monitoradas</div>
+      </div>
+      <div>
+        <div class="auth-stat-num">24/7</div>
+        <div class="auth-stat-lbl">Monitoramento</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-right">
+    <div class="auth-wrap">
+
+      <!-- Mobile logo -->
+      <div class="auth-mobile-logo">
+        <div class="auth-mobile-icon">🌿</div>
+        <span class="auth-mobile-name">GreenMap</span>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-card" id="login-card">
+        <h2 class="auth-title">Bem-vindo de volta</h2>
+        <p class="auth-sub">Entre para continuar protegendo sua comunidade</p>
+
+        <div id="login-error" class="auth-error" style="display:none"></div>
+
+        <div class="field-group">
+          <label class="field-label">E-mail</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <input type="email" id="login-email" class="field-input" placeholder="seu@email.com" autocomplete="email"/>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Senha</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="login-pass" class="field-input" placeholder="Sua senha" autocomplete="current-password"/>
+            <button class="field-toggle" onclick="togglePass('login-pass',this)" title="Mostrar senha">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-auth" onclick="doLogin()" id="login-btn">
+          <span id="login-btn-text">Entrar na plataforma</span>
+        </button>
+
+        <div class="auth-divider"><span>ou</span></div>
+
+        <button class="btn-demo" onclick="demoLogin()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Explorar como visitante (demo)
+        </button>
+
+        <p class="auth-switch">Não tem conta? <a href="#" onclick="showRegister()">Cadastre-se grátis</a></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-card" id="register-card" style="display:none">
+        <h2 class="auth-title">Criar conta</h2>
+        <p class="auth-sub">Junte-se à comunidade da Serra da Ibiapaba</p>
+
+        <div id="reg-error" class="auth-error" style="display:none"></div>
+
+        <div class="fields-row">
+          <div class="field-group">
+            <label class="field-label">Nome completo</label>
+            <div class="field-wrap">
+              <span class="field-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input type="text" id="reg-name" class="field-input" placeholder="Seu nome" autocomplete="given-name"/>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Cidade</label>
+            <div class="field-wrap">
+              <span class="field-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </span>
+              <select id="reg-city" class="field-input" style="padding-left:37px" onchange="toggleOtherCity('reg-city','reg-city-other')">
+                <option value="">Selecione</option>
+                <option>Tianguá</option><option>Ubajara</option>
+                <option>São Benedito</option><option>Ibiapina</option>
+                <option>Viçosa do Ceará</option><option>Guaraciaba do Norte</option>
+                <option>Frecheirinha</option><option value="Outra">Outra cidade…</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group" id="reg-city-other" style="display:none">
+            <label class="field-label">Qual cidade?</label>
+            <div class="field-wrap">
+              <span class="field-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+              </span>
+              <input type="text" id="reg-city-text" class="field-input" placeholder="Nome da sua cidade"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">E-mail</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <input type="email" id="reg-email" class="field-input" placeholder="seu@email.com" autocomplete="email"/>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Senha</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="reg-pass" class="field-input" placeholder="Mín. 6 caracteres" autocomplete="new-password"/>
+            <button class="field-toggle" onclick="togglePass('reg-pass',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pass-strength" id="pass-strength"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Confirmar senha</label>
+          <div class="field-wrap">
+            <span class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="reg-pass2" class="field-input" placeholder="Repita a senha" autocomplete="new-password"/>
+          </div>
+        </div>
+
+        <div class="terms-row">
+          <input type="checkbox" id="terms-check" class="terms-cb"/>
+          <label for="terms-check" class="terms-lbl">Concordo com os <a href="#">Termos de Uso</a> e <a href="#">Política de Privacidade</a></label>
+        </div>
+
+        <button class="btn-auth" onclick="doRegister()" id="reg-btn">
+          <span id="reg-btn-text">Criar conta grátis</span>
+        </button>
+
+        <p class="auth-switch">Já tem conta? <a href="#" onclick="showLogin()">Entrar</a></p>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="auth-badges">
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Dados seguros
+        </span>
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          +1.200 usuários
+        </span>
+        <span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Monitoramento 24/7
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ONBOARDING
+═══════════════════════════════════════════ -->
+<div id="onboarding" class="onboarding" style="display:none">
+  <div class="onboard-wrap">
+    <div class="onboard-steps">
+      <div class="onboard-step active">
+        <div class="ob-icon">🌍</div>
+        <h3>Bem-vindo ao GreenMap!</h3>
+        <p>Sua ferramenta de denúncia ambiental em tempo real. Juntos protegemos a Serra da Ibiapaba e ajudamos autoridades a agir mais rápido.</p>
+      </div>
+      <div class="onboard-step">
+        <div class="ob-icon">📸</div>
+        <h3>Denuncie em segundos</h3>
+        <p>Viu um incêndio, alagamento ou descarte irregular? Tire uma foto, nossa IA identifica e registra no mapa automaticamente.</p>
+      </div>
+      <div class="onboard-step">
+        <div class="ob-icon">⚡</div>
+        <h3>Ganhe EcoPoints reais</h3>
+        <p>Cada denúncia vale pontos que podem ser trocados por café, descontos e muito mais em parceiros locais da Ibiapaba.</p>
+      </div>
+      <div class="onboard-step">
+        <div class="ob-icon">🤖</div>
+        <h3>EcoAI está aqui pra ajudar</h3>
+        <p>Dúvidas sobre reciclagem, emergências ou sustentabilidade? O assistente responde a qualquer hora, 24h por dia.</p>
+      </div>
+    </div>
+    <div class="ob-dots">
+      <span class="ob-dot active" onclick="goOb(0)"></span>
+      <span class="ob-dot" onclick="goOb(1)"></span>
+      <span class="ob-dot" onclick="goOb(2)"></span>
+      <span class="ob-dot" onclick="goOb(3)"></span>
+    </div>
+    <div class="ob-nav">
+      <button class="ob-skip" onclick="finishOnboard()">Pular</button>
+      <button class="ob-next" id="ob-next-btn" onclick="nextOb()">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <div id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ── SIDEBAR ───────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">🌿</div>
+        <div>
+          <div class="sb-logo-name">GreenMap</div>
+          <div class="sb-logo-region">Serra da Ibiapaba</div>
+        </div>
+      </div>
+      <button class="sb-close" onclick="closeSidebar()">✕</button>
+    </div>
+
+    <div class="sb-nav">
+      <button class="sb-tab active" data-tab="overview" onclick="setTab('overview',this)">Visão Geral</button>
+      <button class="sb-tab" data-tab="ecopoints" onclick="setTab('ecopoints',this)">EcoPoints</button>
+      <button class="sb-tab" data-tab="ranking" onclick="setTab('ranking',this)">Ranking</button>
+    </div>
+
+    <!-- Tab: Visão Geral -->
+    <div id="tab-overview" class="sb-tab-content active">
+      <div class="user-card">
+        <div class="user-av" id="sb-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">Usuário</div>
+          <div class="user-city" id="sb-city"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:3px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="sb-city-text">Carregando…</span></div>
+          <div class="user-level" id="sb-level">Cidadão Consciente</div>
+        </div>
+        <button class="user-settings" onclick="openProfile()" title="Configurações">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="eco-mini" onclick="setTab('ecopoints',document.querySelector('[data-tab=ecopoints]'))">
+        <div class="eco-mini-left">
+          <div class="eco-mini-pts" id="sb-pts">0</div>
+          <div class="eco-mini-lbl">EcoPoints</div>
+        </div>
+        <div class="eco-mini-right">
+          <div class="eco-mini-prog"><div class="eco-mini-fill" id="sb-prog-fill"></div></div>
+          <div class="eco-mini-next" id="sb-next-lbl">Ver recompensas →</div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-my-reports">0</div>
+          <div class="stat-lbl">Meus reportes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-total">47</div>
+          <div class="stat-lbl">Total hoje</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-active">6</div>
+          <div class="stat-lbl">Ativos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">1.2k</div>
+          <div class="stat-lbl">Usuários</div>
+        </div>
+      </div>
+
+      <div class="sec-hdr"><span class="live-dot"></span> Incidentes Ativos</div>
+      <div id="inc-list-sb"></div>
+
+      <div class="sec-hdr">Atividade Recente</div>
+      <div id="activity-feed"></div>
+    </div>
+
+    <!-- Tab: EcoPoints -->
+    <div id="tab-ecopoints" class="sb-tab-content">
+      <div class="eco-hero">
+        <div class="eco-hero-bg"></div>
+        <div class="eco-hero-pts" id="eco-pts-big">0</div>
+        <div class="eco-hero-lbl">EcoPoints disponíveis</div>
+        <div class="eco-hero-level" id="eco-level-hero">Cidadão Consciente</div>
+        <div class="eco-hero-prog-wrap">
+          <div class="eco-hero-prog"><div class="eco-hero-fill" id="eco-hero-fill"></div></div>
+          <div class="eco-hero-next" id="eco-hero-next">0 pts para o próximo nível</div>
+        </div>
+      </div>
+
+      <div class="sec-hdr">Como Ganhar Pontos</div>
+      <div class="earn-list">
+        <div class="earn-item">
+          <span class="earn-ico">🔥</span>
+          <div class="earn-info"><b>Denunciar incêndio</b><small>Emergência crítica — ação imediata</small></div>
+          <span class="earn-pts high">+50 pts</span>
+        </div>
+        <div class="earn-item">
+          <span class="earn-ico">🌊</span>
+          <div class="earn-info"><b>Denunciar alagamento</b><small>Emergência hídrica</small></div>
+          <span class="earn-pts high">+40 pts</span>
+        </div>
+        <div class="earn-item">
+          <span class="earn-ico">♻️</span>
+          <div class="earn-info"><b>Denunciar descarte irregular</b><small>Resíduo ou poluição</small></div>
+          <span class="earn-pts">+20 pts</span>
+        </div>
+        <div class="earn-item">
+          <span class="earn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <div class="earn-info"><b>Confirmar incidente resolvido</b><small>Validar situação no local</small></div>
+          <span class="earn-pts">+15 pts</span>
+        </div>
+        <div class="earn-item">
+          <span class="earn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M18 8a6 6 0 0 1 0 8"/><path d="M14.54 9.46a3 3 0 0 1 0 5.07"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg></span>
+          <div class="earn-info"><b>Compartilhar alerta</b><small>Divulgar na rede</small></div>
+          <span class="earn-pts">+10 pts</span>
+        </div>
+        <div class="earn-item">
+          <span class="earn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <div class="earn-info"><b>Login diário</b><small>Acesso consecutivo</small></div>
+          <span class="earn-pts">+5 pts</span>
+        </div>
+      </div>
+
+      <div class="sec-hdr" style="margin-top:4px">Loja de Recompensas</div>
+      <div id="rewards-grid" class="rewards-grid"></div>
+    </div>
+
+    <!-- Tab: Ranking -->
+    <div id="tab-ranking" class="sb-tab-content">
+      <div class="ranking-header">
+        <div class="rank-trophy"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.5"><path d="M8 21h8M12 17v4"/><path d="M17 3H7v8a5 5 0 0 0 10 0V3z"/><path d="M17 5h2a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 5H5a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg></div>
+        <h3>Top Guardiões</h3>
+        <p>Serra da Ibiapaba · este mês</p>
+      </div>
+      <div id="ranking-list" class="ranking-list"></div>
+      <div class="my-rank-card">
+        <span>Sua posição</span>
+        <span id="my-rank-pos" class="rank-pos-badge">#—</span>
+      </div>
+    </div>
+
+    <div class="sb-footer">
+      <button class="sb-logout" onclick="doLogout()">Sair da conta</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ──────────────────────── -->
+  <div id="main-content">
+
+    <!-- Topbar -->
+    <header id="topbar">
+      <button id="menu-btn" onclick="openSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="tb-logo" onclick="openSidebar()">
+        <span style="background:var(--green);border-radius:7px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">🌿</span>
+        <strong>GreenMap</strong>
+      </div>
+      <div id="weather-bar">
+        <span id="w-icon"></span>
+        <span id="w-temp">—°C</span>
+        <span class="w-sep">·</span>
+        <span id="w-hum">—%</span>
+        <span id="risk-pill" class="risk-pill risk-loading">Carregando…</span>
+      </div>
+      <div class="tb-right">
+        <div class="tb-pts-badge" onclick="setTab('ecopoints',document.querySelector('[data-tab=ecopoints]'));openSidebar()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H13L13 2z"/></svg> <span id="tb-pts">0</span>
+        </div>
+        <div class="tb-avatar" id="tb-av" onclick="openSidebar()">A</div>
+      </div>
+    </header>
+
+    <!-- Filter bar -->
+    <div id="filterbar">
+      <div class="filter-scroll">
+        <button class="f-btn active" data-f="all" onclick="setFilter('all',this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg> Todos</button>
+        <button class="f-btn" data-f="fire" onclick="setFilter('fire',this)">🔥 Incêndio</button>
+        <button class="f-btn" data-f="flood" onclick="setFilter('flood',this)">🌊 Alagamento</button>
+        <button class="f-btn" data-f="recycle" onclick="setFilter('recycle',this)">♻️ Descarte</button>
+        <button class="f-btn" id="heat-btn" onclick="toggleHeat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg> Mapa de Calor</button>
+        <button class="f-btn" onclick="map.flyTo([-3.9256,-40.8886],10,{duration:1.2})">📍 Ibiapaba</button>
+      </div>
+      <div class="live-indicator"><span class="live-dot"></span> AO VIVO</div>
+    </div>
+
+    <!-- Map -->
+    <div id="map-container">
+      <div id="map"></div>
+
+      <!-- GPS locate button -->
+      <button id="locate-btn" onclick="locateMe()" title="Minha localização" style="
+        position:absolute;top:90px;right:10px;z-index:600;
+        width:34px;height:34px;border-radius:8px;
+        background:white;border:1.5px solid #e2e8f0;
+        font-size:1rem;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.14);
+        display:flex;align-items:center;justify-content:center;
+        transition:all .2s;color:#64748b;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/></svg></button>
+
+      <!-- GPS status badge -->
+      <div id="gps-badge" style="
+        position:absolute;bottom:92px;left:10px;z-index:600;
+        padding:4px 10px;border-radius:99px;font-size:.67rem;font-weight:700;
+        background:rgba(255,255,255,.94);border:1.5px solid #e2e8f0;
+        color:#64748b;pointer-events:none;white-space:nowrap;
+        backdrop-filter:blur(6px);">● Sem GPS</div>
+
+      <!-- Legend -->
+      <div id="legend">
+        <div class="leg-row"><span class="leg-dot" style="background:#ef4444"></span>Incêndio</div>
+        <div class="leg-row"><span class="leg-dot" style="background:#2563eb"></span>Alagamento</div>
+        <div class="leg-row"><span class="leg-dot" style="background:#10b981"></span>Ecoponto</div>
+        <div class="leg-row" id="heat-leg" style="display:none"><span class="leg-heat"></span>Risco NASA</div>
+      </div>
+    </div>
+
+    <!-- Incident toast -->
+    <div id="toast-bar" class="toast-bar">
+      <span id="toast-ico" style="font-size:1.1rem;">🔥</span>
+      <div class="toast-content">
+        <strong id="toast-title"></strong>
+        <span id="toast-sub"></span>
+      </div>
+      <button onclick="hideToast()">✕</button>
+    </div>
+  </div>
+
+  <!-- FAB: Reportar (center bottom) -->
+  <button id="fab-report" onclick="openReport()">
+    <span class="fab-ico">⚠</span>
+    <span class="fab-text">DENUNCIAR AGORA</span>
+    <span class="fab-pts">+20–50pts</span>
+  </button>
+
+  <!-- FAB: Chat (bottom right) -->
+  <button id="fab-chat" onclick="toggleChat()" title="EcoAI">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span id="chat-badge">1</span>
+  </button>
+</div>
+<!-- ═══════════════════════════════════════════
+     REPORT MODAL
+═══════════════════════════════════════════ -->
+<div id="report-modal" class="modal-overlay" onclick="closeReport(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-hdr-icon">⚠</div>
+      <div>
+        <div class="modal-hdr-title">Registrar Denúncia</div>
+        <div class="modal-hdr-sub">Análise automática por IA · Data/hora registradas automaticamente</div>
+      </div>
+      <button class="modal-close" onclick="closeReport()">✕</button>
+    </div>
+
+    <!-- Step 1: Choose type / photo -->
+    <div id="rp-choose" class="modal-body">
+      <!-- Photo capture buttons -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <input type="file" id="camera-inp" accept="image/*" capture="environment" style="display:none" onchange="startVision(this)"/>
+        <input type="file" id="file-inp"   accept="image/*"                        style="display:none" onchange="startVision(this)"/>
+
+        <button onclick="document.getElementById('camera-inp').click()" style="
+          display:flex;align-items:center;gap:10px;padding:14px 12px;
+          border-radius:var(--r-lg);border:1.5px solid var(--border);
+          background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+          cursor:pointer;font-family:var(--font);font-size:.82rem;font-weight:700;color:var(--text);
+          transition:all .15s;text-align:left;">
+          <span style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#dcfce7;border-radius:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+          <div>
+            <div>Tirar Foto</div>
+            <div style="font-size:.65rem;color:var(--muted);font-weight:400;margin-top:1px;">Câmera do celular</div>
+          </div>
+        </button>
+
+        <button onclick="document.getElementById('file-inp').click()" style="
+          display:flex;align-items:center;gap:10px;padding:14px 12px;
+          border-radius:var(--r-lg);border:1.5px solid var(--border);
+          background:white;cursor:pointer;
+          font-family:var(--font);font-size:.82rem;font-weight:700;color:var(--text);
+          transition:all .15s;text-align:left;">
+          <span style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#f1f5f9;border-radius:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+          <div>
+            <div>Galeria</div>
+            <div style="font-size:.65rem;color:var(--muted);font-weight:400;margin-top:1px;">Importar foto</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--muted2);font-size:.72rem;font-weight:600;">
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+        <span>ou escolha o tipo</span>
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+      </div>
+
+      <!-- Manual type buttons -->
+      <div class="type-grid">
+        <button class="type-btn" onclick="manualType('fire','Incêndio','🔥')">
+          <span>🔥</span>
+          <span>Incêndio</span>
+          <span style="font-size:.6rem;color:#dc2626;font-weight:600;">Não se aproxime</span>
+        </button>
+        <button class="type-btn" onclick="manualType('flood','Alagamento','🌊')">
+          <span>🌊</span>
+          <span>Alagamento</span>
+          <span style="font-size:.6rem;color:#1d4ed8;font-weight:600;">Evite o local</span>
+        </button>
+        <button class="type-btn" onclick="manualType('recycle','Descarte Irregular','♻️')">
+          <span>♻️</span>
+          <span>Descarte</span>
+          <span style="font-size:.6rem;color:var(--muted);font-weight:600;">Resíduo irregular</span>
+        </button>
+      </div>
+
+      <!-- Safety warning (shown for fire/flood) -->
+      <div id="safety-warning" style="display:none;margin-top:12px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--r);font-size:.8rem;color:#991b1b;line-height:1.5;"></div>
+    </div>
+
+    <!-- Step 2: Analyzing -->
+    <div id="rp-analyzing" class="modal-body" style="display:none">
+      <div class="vision-wrap">
+        <div class="vision-ring"></div>
+        <div class="vision-eye"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      </div>
+      <p class="vision-title">Claude Vision AI</p>
+      <p class="vision-sub" id="vision-sub">Classificando imagem…</p>
+      <div class="vision-prog-wrap">
+        <div class="vision-prog"><div id="vision-fill" class="vision-fill"></div></div>
+        <span id="vision-pct">0%</span>
+      </div>
+    </div>
+
+    <!-- Step 3: Confirm -->
+    <div id="rp-confirm" class="modal-body" style="display:none">
+      <div class="confirm-result">
+        <div class="confirm-icon" id="confirm-ico">🔥</div>
+        <div class="confirm-label" id="confirm-lbl">Incêndio Detectado</div>
+        <div class="confirm-conf" id="confirm-conf">94% de confiança · Claude Vision AI</div>
+        <div class="confirm-pts-badge" id="confirm-pts-badge">+50 EcoPoints ao confirmar</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 0;text-align:center;">
+      <div style="padding:10px 6px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" style="margin-bottom:4px"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/></svg>
+        <div style="font-size:.68rem;font-weight:700;color:#15803d;line-height:1.3;">Vai pro mapa</div>
+        <div style="font-size:.6rem;color:#64748b;margin-top:2px">visível pra todos</div>
+      </div>
+      <div style="padding:10px 6px;background:#eff6ff;border-radius:10px;border:1px solid #bfdbfe;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" style="margin-bottom:4px"><path d="M18 8a6 6 0 0 1 0 8"/><path d="M14.54 9.46a3 3 0 0 1 0 5.07"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+        <div style="font-size:.68rem;font-weight:700;color:#1d4ed8;line-height:1.3;">Alerta comunidade</div>
+        <div style="font-size:.6rem;color:#64748b;margin-top:2px">em tempo real</div>
+      </div>
+      <div style="padding:10px 6px;background:#fefce8;border-radius:10px;border:1px solid #fde68a;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="margin-bottom:4px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div style="font-size:.68rem;font-weight:700;color:#b45309;line-height:1.3;">Pode acionar</div>
+        <div style="font-size:.6rem;color:#64748b;margin-top:2px">autoridades</div>
+      </div>
+    </div>
+      <div style="margin-top:14px;padding:10px 12px;background:#f8fafc;border-radius:var(--r);border:1px solid var(--border);font-size:.75rem;color:var(--muted);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <strong id="report-datetime" style="color:var(--text);">—</strong>
+        &nbsp;·&nbsp; <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> <span id="report-location-label">Localização registrada</span>
+      </div>
+      <div class="field-group" style="margin-top:14px">
+        <label class="field-label">Descrição (opcional)</label>
+        <textarea id="report-desc" class="field-textarea" placeholder="Descreva o que está vendo…"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeReport()">Cancelar</button>
+      <button class="btn-primary" id="confirm-btn" onclick="confirmReport()" style="display:none">Confirmar denúncia</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PROFILE MODAL
+═══════════════════════════════════════════ -->
+<div id="profile-modal" class="modal-overlay" onclick="closeProfile(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-hdr-icon">⚙️</div>
+      <div><div class="modal-hdr-title">Meu Perfil</div><div class="modal-hdr-sub">Editar informações</div></div>
+      <button class="modal-close" onclick="closeProfile()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="profile-error" class="auth-error" style="display:none"></div>
+      <div id="profile-success" class="auth-success" style="display:none"></div>
+
+      <div class="field-group">
+        <label class="field-label">Nome</label>
+        <div class="field-wrap">
+          <span class="field-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input type="text" id="prof-name" class="field-input"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Cidade</label>
+        <div class="field-wrap">
+          <span class="field-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </span>
+          <select id="prof-city" class="field-input" onchange="toggleOtherCity('prof-city','prof-city-other')">
+            <option>Tianguá</option><option>Ubajara</option><option>São Benedito</option>
+            <option>Ibiapina</option><option>Viçosa do Ceará</option>
+            <option>Guaraciaba do Norte</option><option>Frecheirinha</option><option value="Outra">Outra cidade…</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group" id="prof-city-other" style="display:none">
+        <label class="field-label">Qual cidade?</label>
+        <div class="field-wrap">
+          <span class="field-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+          </span>
+          <input type="text" id="prof-city-text" class="field-input" placeholder="Nome da sua cidade"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">E-mail</label>
+        <div class="field-wrap">
+          <span class="field-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input type="email" id="prof-email" class="field-input" readonly style="opacity:.6"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Nova senha <span style="color:var(--muted);font-weight:400">(deixe vazio para manter)</span></label>
+        <div class="field-wrap">
+          <span class="field-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="prof-pass" class="field-input" placeholder="Nova senha (opcional)"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeProfile()">Cancelar</button>
+      <button class="btn-primary" onclick="saveProfile()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     REWARD REDEEM MODAL
+═══════════════════════════════════════════ -->
+<div id="redeem-modal" class="modal-overlay" onclick="closeRedeem(event)">
+  <div class="modal-card modal-sm" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-hdr-icon" id="redeem-ico">🎁</div>
+      <div><div class="modal-hdr-title" id="redeem-title">Resgatar Recompensa</div></div>
+      <button class="modal-close" onclick="closeRedeem()">✕</button>
+    </div>
+    <div class="modal-body" id="redeem-body"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeRedeem()">Fechar</button>
+      <button class="btn-primary" id="redeem-confirm-btn" onclick="confirmRedeem()">Resgatar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ECOAI CHAT PANEL
+═══════════════════════════════════════════ -->
+<div id="chat-panel">
+  <div class="chat-hdr">
+    <div class="chat-av-wrap">
+      <span class="chat-av">🌿</span>
+      <span class="chat-status-dot"></span>
+    </div>
+    <div>
+      <div class="chat-name">EcoAI</div>
+      <div class="chat-online">● Online agora</div>
+    </div>
+    <div class="chat-hdr-right">
+      <button onclick="clearChat()" title="Limpar conversa">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+          <path d="M10 11v6"/><path d="M14 11v6"/>
+          <path d="M9 6V4h6v2"/>
+        </svg>
+      </button>
+      <button onclick="toggleChat()">✕</button>
+    </div>
+  </div>
+
+  <div id="chat-msgs" class="chat-msgs"></div>
+
+  <div id="quick-chips" class="quick-chips">
+    <span class="chip" onclick="sendQ('Posso reciclar caixa de pizza suja?')">Caixa de pizza?</span>
+    <span class="chip" onclick="sendQ('O que fazer em caso de alagamento?')">Alagamento</span>
+    <span class="chip" onclick="sendQ('Como ganhar mais EcoPoints?')">EcoPoints</span>
+    <span class="chip" onclick="sendQ('Qual o risco de queimada hoje na Ibiapaba?')">Risco hoje</span>
+    <span class="chip" onclick="sendQ('Onde fica o ecoponto mais próximo?')">Ecoponto</span>
+  </div>
+
+  <div class="chat-input-row">
+    <input id="chat-inp" type="text" placeholder="Pergunte ao EcoAI…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button id="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- ── CELEBRATION OVERLAY ──────────────────── -->
+<div id="celebration-overlay" style="
+  position:fixed;inset:0;z-index:99999;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.55);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;">
+  <div id="celebration-card" style="
+    background:white;border-radius:22px;padding:32px 28px;
+    max-width:320px;width:calc(100vw - 48px);text-align:center;
+    box-shadow:0 24px 64px rgba(0,0,0,.18);
+    transform:scale(.88) translateY(16px);transition:transform .35s cubic-bezier(.175,.885,.32,1.275);">
+
+    <!-- Icon ring -->
+    <div id="cel-icon-wrap" style="
+      width:64px;height:64px;border-radius:50%;
+      margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+      font-size:1.8rem;border:3px solid;position:relative;">
+      <div id="cel-ring" style="
+        position:absolute;inset:-6px;border-radius:50%;border:2px solid;
+        animation:celRing 1.8s ease-out infinite;opacity:0;"></div>
+      <span id="cel-ico">🔥</span>
+    </div>
+
+    <div id="cel-label" style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;"></div>
+    <div id="cel-title" style="font-size:1.15rem;font-weight:800;color:#0f172a;margin-bottom:4px;font-family:'Space Grotesk',sans-serif;"></div>
+    <div id="cel-desc" style="font-size:.78rem;color:#64748b;margin-bottom:20px;line-height:1.5;"></div>
+
+    <!-- Points badge -->
+    <div id="cel-pts" style="
+      display:inline-flex;align-items:center;gap:6px;
+      padding:8px 18px;border-radius:99px;
+      font-size:.85rem;font-weight:700;margin-bottom:20px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H13L13 2z"/></svg>
+      <span id="cel-pts-text">+50 EcoPoints</span>
+    </div>
+
+    <!-- What happens next -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+      <div style="padding:10px 6px;background:#f0fdf4;border-radius:10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" style="margin-bottom:4px"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/></svg>
+        <div style="font-size:.63rem;font-weight:700;color:#15803d;line-height:1.3;">No mapa</div>
+        <div style="font-size:.58rem;color:#64748b;margin-top:1px;">agora</div>
+      </div>
+      <div style="padding:10px 6px;background:#eff6ff;border-radius:10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" style="margin-bottom:4px"><path d="M18 8a6 6 0 0 1 0 8"/><path d="M14.54 9.46a3 3 0 0 1 0 5.07"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+        <div style="font-size:.63rem;font-weight:700;color:#1d4ed8;line-height:1.3;">Comunidade</div>
+        <div style="font-size:.58rem;color:#64748b;margin-top:1px;">alertada</div>
+      </div>
+      <div style="padding:10px 6px;background:#fefce8;border-radius:10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="margin-bottom:4px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div style="font-size:.63rem;font-weight:700;color:#b45309;line-height:1.3;">Autoridades</div>
+        <div style="font-size:.58rem;color:#64748b;margin-top:1px;">acionadas</div>
+      </div>
+    </div>
+
+    <!-- Progress bar (auto-close) -->
+    <div style="height:3px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+      <div id="cel-progress" style="height:100%;width:100%;border-radius:99px;transition:width 3s linear;"></div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes celRing{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+</style>
+
+<script src="app.js"></script>
+</body>
+</html>
